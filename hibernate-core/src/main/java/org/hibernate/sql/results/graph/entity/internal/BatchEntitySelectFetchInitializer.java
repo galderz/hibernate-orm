@@ -206,7 +206,7 @@ public class BatchEntitySelectFetchInitializer extends AbstractBatchEntitySelect
 
 	private boolean initializeSubselect(
 			BatchEntitySelectFetchInitializerData data,
-			HashMap<EntityKey, List<ParentInfo>> toBatchLoad,
+			HashMap<EntityKey, ParentInfoList> toBatchLoad,
 			SharedSessionContractImplementor session,
 			PersistenceContext persistenceContext) {
 		final var subselect = findSubselectFetch( toBatchLoad, persistenceContext );
@@ -225,7 +225,8 @@ public class BatchEntitySelectFetchInitializer extends AbstractBatchEntitySelect
 			if ( instance == null ) {
 				instance = loadInstance( entityKey, data );
 			}
-			for ( var parentInfo : parentInfos ) {
+			for ( int i = 0; i < parentInfos.size; i++ ) {
+				final var parentInfo = parentInfos.elementData[i];
 				final Object parentInstance = parentInfo.parentInstance;
 				final var entityEntry = persistenceContext.getEntry( parentInstance );
 				referencedModelPartSetter.set( parentInstance, instance );
@@ -240,11 +241,12 @@ public class BatchEntitySelectFetchInitializer extends AbstractBatchEntitySelect
 	}
 
 	private SubselectFetch findSubselectFetch(
-			HashMap<EntityKey, List<ParentInfo>> toBatchLoad,
+			HashMap<EntityKey, ParentInfoList> toBatchLoad,
 			PersistenceContext persistenceContext) {
 		final var batchFetchQueue = persistenceContext.getBatchFetchQueue();
 		for ( var parentInfos : toBatchLoad.values() ) {
-			for ( var parentInfo : parentInfos ) {
+			for ( int i = 0; i < parentInfos.size; i++ ) {
+				final var parentInfo = parentInfos.elementData[i];
 				final var entityEntry = persistenceContext.getEntry( parentInfo.parentInstance );
 				if ( entityEntry != null ) {
 					final var subselect = batchFetchQueue.getSubselect( entityEntry.getEntityKey() );
